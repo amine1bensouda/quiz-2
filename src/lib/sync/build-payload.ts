@@ -3,6 +3,7 @@ import {
   SYNC_PAYLOAD_VERSION,
   type SyncQuizPayload,
 } from './types';
+import { absolutizeHtmlMedia, absolutizeMediaUrl } from './absolutize-media';
 import { buildPayloadHash } from './hash';
 
 const quizInclude = {
@@ -34,14 +35,14 @@ export async function buildQuizSyncPayload(
         sourceModuleId: quiz.module.id,
         title: quiz.module.title,
         slug: quiz.module.slug,
-        description: quiz.module.description,
+        description: absolutizeHtmlMedia(quiz.module.description),
         order: quiz.module.order,
         course: quiz.module.course
           ? {
               sourceCourseId: quiz.module.course.id,
               title: quiz.module.course.title,
               slug: quiz.module.course.slug,
-              description: quiz.module.course.description,
+              description: absolutizeHtmlMedia(quiz.module.course.description),
               status: quiz.module.course.status,
             }
           : null,
@@ -50,10 +51,10 @@ export async function buildQuizSyncPayload(
 
   const questions = quiz.questions.map((q) => ({
     sourceQuestionId: q.id,
-    text: q.text,
+    text: absolutizeHtmlMedia(q.text) || '',
     type: q.type,
     points: q.points,
-    explanation: q.explanation,
+    explanation: absolutizeHtmlMedia(q.explanation),
     timeLimit: q.timeLimit,
     order: q.order,
     answers: q.answers
@@ -61,10 +62,10 @@ export async function buildQuizSyncPayload(
       .sort((a, b) => a.order - b.order)
       .map((a) => ({
         sourceAnswerId: a.id,
-        text: a.text,
+        text: absolutizeHtmlMedia(a.text) || '',
         isCorrect: a.isCorrect,
-        explanation: a.explanation,
-        imageUrl: a.imageUrl,
+        explanation: absolutizeHtmlMedia(a.explanation),
+        imageUrl: absolutizeMediaUrl(a.imageUrl),
         order: a.order,
       })),
   }));
@@ -75,14 +76,14 @@ export async function buildQuizSyncPayload(
     quiz: {
       title: quiz.title,
       slug: quiz.slug,
-      description: quiz.description,
-      excerpt: quiz.excerpt,
+      description: absolutizeHtmlMedia(quiz.description),
+      excerpt: absolutizeHtmlMedia(quiz.excerpt),
       duration: quiz.duration,
       difficulty: quiz.difficulty || null,
       passingGrade: quiz.passingGrade,
       randomizeOrder: quiz.randomizeOrder,
       maxQuestions: quiz.maxQuestions,
-      featuredImageUrl: quiz.featuredImageUrl,
+      featuredImageUrl: absolutizeMediaUrl(quiz.featuredImageUrl),
       order: quiz.order,
       module: modulePayload,
     },
