@@ -67,6 +67,7 @@ interface QuizFormData {
 
 interface QuizFormProps {
   initialData?: QuizFormData;
+  initialOpenQuestionIndex?: number | null;
 }
 
 function normalizeQuestion(question: Question): Question {
@@ -82,7 +83,10 @@ function normalizeQuestion(question: Question): Question {
   };
 }
 
-export default function QuizForm({ initialData }: QuizFormProps) {
+export default function QuizForm({
+  initialData,
+  initialOpenQuestionIndex = null,
+}: QuizFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -109,9 +113,11 @@ export default function QuizForm({ initialData }: QuizFormProps) {
     questions: (initialData?.questions ?? []).map(normalizeQuestion),
   });
   const [questionQuery, setQuestionQuery] = useState('');
-  const [openQuestionIndex, setOpenQuestionIndex] = useState<number | null>(null);
+  const [openQuestionIndex, setOpenQuestionIndex] = useState<number | null>(
+    initialOpenQuestionIndex
+  );
   const [scrollNonce, setScrollNonce] = useState(0);
-  const scrollTargetRef = useRef<number | null>(null);
+  const scrollTargetRef = useRef<number | null>(initialOpenQuestionIndex);
   const formDataRef = useRef(formData);
   formDataRef.current = formData;
 

@@ -19,7 +19,13 @@ const quizInclude = {
   },
 };
 
-export default async function EditQuizPage({ params }: { params: { id: string } }) {
+export default async function EditQuizPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams?: { question?: string };
+}) {
   const rawId = typeof params.id === 'string' ? params.id : '';
   const decodedId = decodeURIComponent(rawId);
 
@@ -106,7 +112,13 @@ export default async function EditQuizPage({ params }: { params: { id: string } 
         lastSyncedAt={quiz.lastSyncedAt?.toISOString() ?? null}
         freeQuizId={quiz.freeQuizId}
       />
-      <QuizForm initialData={quizData} />
+      <QuizForm
+        initialData={quizData}
+        initialOpenQuestionIndex={(() => {
+          const parsed = Number(searchParams?.question);
+          return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
+        })()}
+      />
     </div>
   );
 }
