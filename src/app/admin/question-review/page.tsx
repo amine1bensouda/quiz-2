@@ -92,7 +92,7 @@ export default async function QuestionReviewPage({
 
     if (issues.length === 0) continue;
 
-    const courseTitle = question.quiz.module?.course?.title || 'Sans cours';
+    const courseTitle = question.quiz.module?.course?.title || 'No course';
     const haystack = `${courseTitle} ${question.quiz.title} ${stripHtml(question.text)}`.toLowerCase();
     if (query && !haystack.includes(query)) continue;
 
@@ -120,22 +120,22 @@ export default async function QuestionReviewPage({
   return (
     <div className="space-y-6 text-[#eeeaf4]">
       <div>
-        <h1 className="mb-2 text-4xl font-bold tracking-tight">Contrôle des questions</h1>
+        <h1 className="mb-2 text-4xl font-bold tracking-tight">Question review</h1>
         <p className="max-w-3xl text-[rgba(238,234,244,0.55)]">
-          Repère les questions qui s’affichent mal : HTML collé, formule non fermée, image cassée,
-          énoncé vide ou réponse manquante. Ouvre la question pour la corriger.
+          Finds questions that display badly: glued HTML, an unclosed formula, a broken image,
+          an empty stem, or a missing answer. Open the question to fix it.
         </p>
       </div>
 
       <form method="get" className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#12121f] p-4 md:flex-row md:items-end">
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-          <span className="text-[rgba(238,234,244,0.55)]">Cours</span>
+          <span className="text-[rgba(238,234,244,0.55)]">Course</span>
           <select
             name="courseId"
             defaultValue={courseId}
             className="rounded-xl border border-white/10 bg-[#0e0e1a] px-3 py-2 text-[#eeeaf4]"
           >
-            <option value="">Tous les cours</option>
+            <option value="">All courses</option>
             {courses.map((course) => (
               <option key={course.id} value={course.id}>
                 {course.title}
@@ -144,22 +144,22 @@ export default async function QuestionReviewPage({
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[rgba(238,234,244,0.55)]">Gravité</span>
+          <span className="text-[rgba(238,234,244,0.55)]">Severity</span>
           <select
             name="severity"
             defaultValue={severity}
             className="rounded-xl border border-white/10 bg-[#0e0e1a] px-3 py-2 text-[#eeeaf4]"
           >
-            <option value="all">Erreurs et avertissements</option>
-            <option value="error">Erreurs seulement</option>
+            <option value="all">Errors and warnings</option>
+            <option value="error">Errors only</option>
           </select>
         </label>
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-          <span className="text-[rgba(238,234,244,0.55)]">Recherche</span>
+          <span className="text-[rgba(238,234,244,0.55)]">Search</span>
           <input
             name="q"
             defaultValue={searchParams?.q || ''}
-            placeholder="Cours, quiz ou extrait"
+            placeholder="Course, quiz, or excerpt"
             className="rounded-xl border border-white/10 bg-[#0e0e1a] px-3 py-2 text-[#eeeaf4] placeholder:text-[rgba(238,234,244,0.35)]"
           />
         </label>
@@ -167,21 +167,21 @@ export default async function QuestionReviewPage({
           type="submit"
           className="rounded-lg bg-[#f5c14a] px-4 py-2 text-sm font-semibold text-[#0c0a00]"
         >
-          Filtrer
+          Filter
         </button>
       </form>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/10 bg-[#12121f] p-4">
-          <p className="text-sm text-[rgba(238,234,244,0.55)]">Questions contrôlées</p>
+          <p className="text-sm text-[rgba(238,234,244,0.55)]">Questions checked</p>
           <p className="mt-1 text-3xl font-bold">{questions.length}</p>
         </div>
         <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4">
-          <p className="text-sm text-red-200">Questions à corriger</p>
+          <p className="text-sm text-red-200">Questions to fix</p>
           <p className="mt-1 text-3xl font-bold text-red-100">{rows.length}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-[#12121f] p-4">
-          <p className="text-sm text-[rgba(238,234,244,0.55)]">Erreurs / avertissements</p>
+          <p className="text-sm text-[rgba(238,234,244,0.55)]">Errors / warnings</p>
           <p className="mt-1 text-3xl font-bold">
             {errorCount}
             <span className="ml-2 text-lg font-medium text-amber-200">{warningCount}</span>
@@ -191,13 +191,13 @@ export default async function QuestionReviewPage({
 
       {visible.length === 0 ? (
         <p className="rounded-2xl border border-white/10 bg-[#12121f] px-4 py-8 text-center text-[rgba(238,234,244,0.55)]">
-          Aucun problème trouvé avec ces filtres.
+          No problems found with these filters.
         </p>
       ) : (
         <div className="space-y-3">
           {rows.length > visible.length && (
             <p className="text-sm text-amber-200">
-              {rows.length} questions trouvées. Les 300 premières sont affichées. Filtre par cours pour le reste.
+              {rows.length} questions found. Showing the first 300. Filter by course to see the rest.
             </p>
           )}
           {visible.map((row) => (
@@ -232,7 +232,7 @@ export default async function QuestionReviewPage({
                   href={`/admin/quizzes/${row.quizId}/edit?question=${row.index}#admin-question-${row.index}`}
                   className="shrink-0 rounded-lg bg-[#f5c14a] px-4 py-2 text-center text-sm font-semibold text-[#0c0a00]"
                 >
-                  Corriger
+                  Fix
                 </Link>
               </div>
             </article>

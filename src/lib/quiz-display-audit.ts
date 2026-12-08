@@ -72,10 +72,10 @@ function brokenImages(html: string): string | null {
   const tags = html.match(/<img\b[^>]*>/gi) || [];
   for (const tag of tags) {
     const src = tag.match(/\ssrc\s*=\s*["']([^"']*)["']/i)?.[1] ?? null;
-    if (src == null || !src.trim()) return 'Image sans adresse';
-    if (/^(#|about:blank|undefined|null)$/i.test(src.trim())) return 'Image avec une adresse vide';
-    if (/localhost|127\.0\.0\.1/i.test(src)) return 'Image qui pointe vers un serveur local';
-    if (src.startsWith('/wp-content/uploads/')) return 'Image WordPress locale, absente sur ce site';
+    if (src == null || !src.trim()) return 'Image with no address';
+    if (/^(#|about:blank|undefined|null)$/i.test(src.trim())) return 'Image with an empty address';
+    if (/localhost|127\.0\.0\.1/i.test(src)) return 'Image pointing at a local server';
+    if (src.startsWith('/wp-content/uploads/')) return 'Local WordPress image, missing on this site';
   }
   return null;
 }
@@ -93,23 +93,23 @@ function scanHtml(
   if (!html || !html.trim()) return issues;
 
   if (/&lt;\s*(?:p|em|i|b|strong|span|div|br)\b/i.test(html)) {
-    add('escaped-html', 'error', 'Du HTML est affiché en texte brut (&lt;p&gt;, &lt;em&gt;)');
+    add('escaped-html', 'error', 'HTML is showing as raw text (&lt;p&gt;, &lt;em&gt;)');
   }
 
   const openGlued = new RegExp(`(\\p{L}|\\p{N})<(?:${INLINE_TAGS})\\b`, 'iu');
   const closeGlued = new RegExp(`</(?:${INLINE_TAGS})>(\\p{L}|\\p{N})`, 'iu');
   if (openGlued.test(html) || closeGlued.test(html)) {
-    add('glued-html', 'warning', 'Des mots sont collés aux balises (ex. An<em>angle</em>is)');
+    add('glued-html', 'warning', 'Words are glued to tags (e.g. An<em>angle</em>is)');
   }
 
   if (/\.[A-Z]/.test(html.replace(/<[^>]*>/g, ''))) {
-    add('glued-sentence', 'warning', 'Deux phrases sont collées (ex. long.Cross-sectional)');
+    add('glued-sentence', 'warning', 'Two sentences are glued together (e.g. long.Cross-sectional)');
   }
 
   if (mathIsUnbalanced(html)) {
-    add('broken-math', 'error', 'Une formule $ ou $$ n’est pas fermée');
+    add('broken-math', 'error', 'A $ or $$ formula is not closed');
   } else if (latexOutsideMath(html)) {
-    add('latex-outside', 'error', 'Du LaTeX (\\frac, \\text…) est en dehors des $');
+    add('latex-outside', 'error', 'LaTeX (\\frac, \\text…) is outside the $ delimiters');
   }
 
   const imageProblem = brokenImages(html);
@@ -130,7 +130,7 @@ export function auditQuestionDisplay(input: {
     issues.push({
       code: 'empty-question',
       severity: 'error',
-      message: 'Énoncé vide',
+      message: 'Empty question',
       field: 'question',
     });
   } else {
@@ -148,7 +148,7 @@ export function auditQuestionDisplay(input: {
     issues.push({
       code: 'no-answers',
       severity: 'error',
-      message: 'Aucune réponse',
+      message: 'No answers',
       field: 'answer',
     });
   }
@@ -157,7 +157,7 @@ export function auditQuestionDisplay(input: {
     issues.push({
       code: 'no-correct',
       severity: 'error',
-      message: 'Aucune bonne réponse cochée',
+      message: 'No correct answer checked',
       field: 'answer',
     });
   }
@@ -169,7 +169,7 @@ export function auditQuestionDisplay(input: {
       issues.push({
         code: 'empty-answer',
         severity: 'error',
-        message: `Réponse ${index + 1} vide`,
+        message: `Answer ${index + 1} is empty`,
         field: 'answer',
         answerIndex: index,
       });
@@ -180,7 +180,7 @@ export function auditQuestionDisplay(input: {
       issues.push({
         code: 'broken-image',
         severity: 'error',
-        message: `Image de la réponse ${index + 1} inaccessible`,
+        message: `Answer ${index + 1} image is unreachable`,
         field: 'answer',
         answerIndex: index,
       });

@@ -28,7 +28,7 @@ export default function AdminNav() {
     { href: '/admin/modules', label: 'Modules', icon: '📦' },
     { href: '/admin/lessons', label: 'Leçons', icon: '📄' },
     { href: '/admin/quizzes', label: 'Quiz', icon: '📝' },
-    { href: '/admin/question-review', label: 'Contrôle', icon: '🔎' },
+    { href: '/admin/question-review', label: 'Review', icon: '🔎' },
     { href: '/admin/sync', label: 'Sync gratuit', icon: '🔄' },
     { href: '/admin/subscriptions', label: 'Abonnements', icon: '💳' },
     { href: '/admin/blogs', label: 'Blogs', icon: '📰' },
