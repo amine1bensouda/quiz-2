@@ -45,7 +45,7 @@ async function uploadImageFile(file: File): Promise<string> {
 export default function RichTextEditor({
   value,
   onChange,
-  placeholder = 'Enter text...',
+  placeholder = 'Saisissez le texte…',
   className = '',
   compact = false,
   showMathPreview = false,

@@ -101,9 +101,9 @@ export default async function EditQuizPage({
     <div className="space-y-6 text-[#eeeaf4]">
       <div>
         <h1 className="mb-2 text-4xl font-bold tracking-tight text-[#eeeaf4]">
-          Edit Quiz
+          Modifier le quiz
         </h1>
-        <p className="text-[rgba(238,234,244,0.55)]">Modify quiz information</p>
+        <p className="text-[rgba(238,234,244,0.55)]">Modifier les informations du quiz</p>
       </div>
       <PublishToFreeButton
         quizId={quiz.id}

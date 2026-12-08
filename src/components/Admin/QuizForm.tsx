@@ -163,20 +163,20 @@ export default function QuizForm({
         setCourses([...courses, course]);
         setNewCourse({ title: '', slug: '', description: '' });
         setShowCreateCourse(false);
-        alert('Course created successfully!');
+        alert('Cours créé.');
       } else {
         const data = await response.json();
-        alert(data.error || 'Error creating course');
+        alert(data.error || 'Erreur lors de la création du cours');
       }
     } catch (error) {
       console.error('Error creating course:', error);
-      alert('Error creating course');
+      alert('Erreur lors de la création du cours');
     }
   };
 
   const handleCreateModule = async () => {
     if (!newModule.courseId) {
-      alert('Please select a course');
+      alert('Choisissez un cours');
       return;
     }
 
@@ -193,14 +193,14 @@ export default function QuizForm({
         setFormData((prev) => ({ ...prev, moduleId: moduleItem.id }));
         setNewModule({ title: '', slug: '', courseId: '', description: '', order: 0 });
         setShowCreateModule(false);
-        alert('Module created successfully!');
+        alert('Module créé.');
       } else {
         const data = await response.json();
-        alert(data.error || 'Error creating module');
+        alert(data.error || 'Erreur lors de la création du module');
       }
     } catch (error) {
       console.error('Error creating module:', error);
-      alert('Error creating module');
+      alert('Erreur lors de la création du module');
     }
   };
 
@@ -331,7 +331,7 @@ export default function QuizForm({
         );
 
       if (hasEmbeddedPhotos) {
-        setStatusMessage('Uploading embedded photos to storage…');
+        setStatusMessage('Envoi des photos vers le stockage…');
         payload = await replaceDataImagesInQuizPayload(payload, setStatusMessage);
         setFormData((prev) => ({
           ...prev,
@@ -345,10 +345,10 @@ export default function QuizForm({
       const bodyMb = body.length / (1024 * 1024);
       if (bodyMb > 4) {
         setStatusMessage(
-          `Payload still large (${bodyMb.toFixed(1)} MB). Saving may fail if the server limit is low.`
+          `Le contenu est encore volumineux (${bodyMb.toFixed(1)} Mo). L’enregistrement peut échouer si la limite du serveur est basse.`
         );
       } else {
-        setStatusMessage('Saving quiz…');
+        setStatusMessage('Enregistrement du quiz…');
       }
 
       const url = initialData
@@ -372,24 +372,24 @@ export default function QuizForm({
       const contentType = response.headers.get('content-type') || '';
       if (response.status === 413 || !contentType.includes('application/json')) {
         alert(
-          `Save failed (HTTP ${response.status}). The quiz payload is too large for the server.\n` +
-            `Payload size: ${bodyMb.toFixed(1)} MB.\n` +
-            `Tip: photos must be uploaded as CDN URLs (not base64). Try again after photos finish uploading.`
+          `Échec de l’enregistrement (HTTP ${response.status}). Le quiz est trop volumineux pour le serveur.\n` +
+            `Taille : ${bodyMb.toFixed(1)} Mo.\n` +
+            `Les photos doivent être envoyées en URL, pas en base64. Réessayez une fois l’envoi terminé.`
         );
         return;
       }
 
       const data = await response.json().catch(() => ({}));
       const message = data.details
-        ? `${data.error || 'Error saving'}: ${data.details}`
-        : data.error || `Error saving (HTTP ${response.status})`;
+        ? `${data.error || 'Erreur d’enregistrement'}: ${data.details}`
+        : data.error || `Erreur d’enregistrement (HTTP ${response.status})`;
       alert(message);
     } catch (error) {
       console.error('Erreur sauvegarde:', error);
       if (error instanceof AdminSessionExpiredError) {
         setSessionError(error.message);
       } else {
-        alert(error instanceof Error ? error.message : 'Error saving');
+        alert(error instanceof Error ? error.message : 'Erreur d’enregistrement');
       }
     } finally {
       setLoading(false);
@@ -403,7 +403,7 @@ export default function QuizForm({
         <div role="alert" className="sticky top-4 z-50 rounded-lg border border-amber-400 bg-[#12121f] p-4 text-amber-200">
           <p>{sessionError}</p>
           <a href="/admin/login" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-semibold underline">
-            Sign in in a new tab
+            Se connecter dans un nouvel onglet
           </a>
         </div>
       )}
@@ -414,7 +414,7 @@ export default function QuizForm({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Title *
+                Titre *
               </label>
               <input
                 type="text"
@@ -422,7 +422,7 @@ export default function QuizForm({
                 value={formData.title}
                 onChange={(e) => handleTitleChange(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Ex: Basic Algebra"
+                placeholder="Ex. : Algèbre de base"
               />
             </div>
             <div>
@@ -458,7 +458,7 @@ export default function QuizForm({
                   }}
                   className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
                 >
-                  ➕ {courses.length === 0 ? 'Create a course' : 'Create a module'}
+                  ➕ {courses.length === 0 ? 'Créer un cours' : 'Créer un module'}
                 </button>
               </div>
               <select
@@ -466,11 +466,11 @@ export default function QuizForm({
                 onChange={(e) => setFormData((prev) => ({ ...prev, moduleId: e.target.value }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="">No module</option>
+                <option value="">Aucun module</option>
                 {modules.map((module) => (
                   <option key={module.id} value={module.id}>
                     {module.course.title}
-                    {module.course.status !== 'published' ? ' (draft)' : ''}: {module.title}
+                    {module.course.status !== 'published' ? ' (brouillon)' : ''} : {module.title}
                   </option>
                 ))}
               </select>
@@ -478,11 +478,11 @@ export default function QuizForm({
               {/* Formulaire de création de cours */}
               {showCreateCourse && (
                 <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <h3 className="font-semibold text-gray-900 mb-3">Create a new course</h3>
+                  <h3 className="font-semibold text-gray-900 mb-3">Créer un cours</h3>
                   <div className="space-y-3">
                     <input
                       type="text"
-                      placeholder="Course title"
+                      placeholder="Titre du cours"
                       value={newCourse.title}
                       onChange={(e) => {
                         const title = e.target.value;
@@ -504,7 +504,7 @@ export default function QuizForm({
                     <RichTextEditor
                       value={newCourse.description}
                       onChange={(value) => setNewCourse({ ...newCourse, description: value })}
-                      placeholder="Enter course description (optional)..."
+                      placeholder="Description du cours (facultatif)…"
                       className="text-sm"
                     />
                     <div className="flex gap-2">
@@ -513,7 +513,7 @@ export default function QuizForm({
                         onClick={handleCreateCourse}
                         className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium"
                       >
-                        Create
+                        Créer
                       </button>
                       <button
                         type="button"
@@ -523,7 +523,7 @@ export default function QuizForm({
                         }}
                         className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm font-medium"
                       >
-                        Cancel
+                        Annuler
                       </button>
                     </div>
                   </div>
@@ -533,14 +533,14 @@ export default function QuizForm({
               {/* Formulaire de création de module */}
               {showCreateModule && (
                 <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <h3 className="font-semibold text-gray-900 mb-3">Create a new module</h3>
+                  <h3 className="font-semibold text-gray-900 mb-3">Créer un module</h3>
                   <div className="space-y-3">
                     <select
                       value={newModule.courseId}
                       onChange={(e) => setNewModule({ ...newModule, courseId: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                     >
-                      <option value="">Select a course</option>
+                      <option value="">Choisir un cours</option>
                       {courses.map((course) => (
                         <option key={course.id} value={course.id}>
                           {course.title}
@@ -549,7 +549,7 @@ export default function QuizForm({
                     </select>
                     <input
                       type="text"
-                      placeholder="Module title"
+                      placeholder="Titre du module"
                       value={newModule.title}
                       onChange={(e) => {
                         const title = e.target.value;
@@ -574,7 +574,7 @@ export default function QuizForm({
                         onClick={handleCreateModule}
                         className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium"
                       >
-                        Create
+                        Créer
                       </button>
                       <button
                         type="button"
@@ -584,7 +584,7 @@ export default function QuizForm({
                         }}
                         className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 text-sm font-medium"
                       >
-                        Cancel
+                        Annuler
                       </button>
                     </div>
                   </div>
@@ -598,17 +598,17 @@ export default function QuizForm({
               <RichTextEditor
                 value={formData.description}
                 onChange={(value) => setFormData((prev) => ({ ...prev, description: value }))}
-                placeholder="Enter quiz description..."
+                placeholder="Description du quiz…"
               />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Excerpt
+                Extrait
               </label>
               <RichTextEditor
                 value={formData.excerpt}
                 onChange={(value) => setFormData((prev) => ({ ...prev, excerpt: value }))}
-                placeholder="Enter quiz excerpt..."
+                placeholder="Extrait du quiz…"
               />
             </div>
           </div>
@@ -616,11 +616,11 @@ export default function QuizForm({
 
         {/* Paramètres */}
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Settings</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Paramètres</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Duration (minutes) <span className="text-gray-400 font-normal">(optional)</span>
+                Durée (minutes) <span className="text-gray-400 font-normal">(facultatif)</span>
               </label>
               <input
                 type="number"
@@ -628,27 +628,27 @@ export default function QuizForm({
                 value={formData.duration || ''}
                 onChange={(e) => setFormData((prev) => ({ ...prev, duration: e.target.value ? parseInt(e.target.value) : undefined }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Leave empty for no limit"
+                placeholder="Vide = sans limite"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Difficulty <span className="text-gray-400 font-normal">(optional)</span>
+                Difficulté <span className="text-gray-400 font-normal">(facultatif)</span>
               </label>
               <select
                 value={formData.difficulty || ''}
                 onChange={(e) => setFormData((prev) => ({ ...prev, difficulty: e.target.value === '' ? '' : e.target.value }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="">Not specified</option>
-                <option value="Fundamental">Fundamental</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
+                <option value="">Non précisée</option>
+                <option value="Fundamental">Fondamental</option>
+                <option value="Intermediate">Intermédiaire</option>
+                <option value="Advanced">Avancé</option>
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Passing Grade (%) <span className="text-gray-400 font-normal">(optional)</span>
+                Note de passage (%) <span className="text-gray-400 font-normal">(facultatif)</span>
               </label>
               <input
                 type="number"
@@ -657,12 +657,12 @@ export default function QuizForm({
                 value={formData.passingGrade || ''}
                 onChange={(e) => setFormData((prev) => ({ ...prev, passingGrade: e.target.value ? parseInt(e.target.value) : undefined }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Leave empty for no minimum"
+                placeholder="Vide = pas de minimum"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Max Questions <span className="text-gray-400 font-normal">(optional)</span>
+                Nombre max. de questions <span className="text-gray-400 font-normal">(facultatif)</span>
               </label>
               <input
                 type="number"
@@ -670,15 +670,15 @@ export default function QuizForm({
                 value={formData.maxQuestions || ''}
                 onChange={(e) => setFormData((prev) => ({ ...prev, maxQuestions: e.target.value ? parseInt(e.target.value) : undefined }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Leave empty for all questions"
+                placeholder="Vide = toutes les questions"
               />
             </div>
             <div className="md:col-span-2">
               <ImageUploadField
-                label="Quiz image"
+                label="Image du quiz"
                 value={formData.featuredImageUrl}
                 onChange={(url) => setFormData((prev) => ({ ...prev, featuredImageUrl: url }))}
-                placeholder="or paste a URL (https://...)"
+                placeholder="ou collez une URL (https://…)"
               />
             </div>
             <div className="flex items-center">
@@ -690,7 +690,7 @@ export default function QuizForm({
                 className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
               />
               <label htmlFor="randomizeOrder" className="ml-2 text-sm font-medium text-gray-700">
-                Randomize question order
+                Mélanger l’ordre des questions
               </label>
             </div>
           </div>
@@ -707,13 +707,13 @@ export default function QuizForm({
             onClick={handleAddQuestion}
             className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
           >
-            ➕ Add Question
+            ➕ Ajouter une question
           </button>
         </div>
 
         {formData.questions.length === 0 ? (
           <div className="text-center py-12 text-gray-500">
-            <p>No questions. Click "Add Question" to get started.</p>
+            <p>Aucune question. Cliquez sur « Ajouter une question » pour commencer.</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -797,14 +797,14 @@ export default function QuizForm({
             onClick={() => router.back()}
             className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
           >
-            Cancel
+            Annuler
           </button>
           <button
             type="submit"
             disabled={loading || !formData.title || !formData.slug}
             className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all font-medium shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? statusMessage || 'Saving...' : initialData ? 'Update' : 'Create Quiz'}
+            {loading ? statusMessage || 'Enregistrement…' : initialData ? 'Mettre à jour' : 'Créer le quiz'}
           </button>
         </div>
       </div>

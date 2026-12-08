@@ -13,19 +13,19 @@ type Props = {
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
   NOT_PUBLISHED: {
-    label: 'Not published',
+    label: 'Non publié',
     className: 'bg-white/10 text-[rgba(238,234,244,0.65)]',
   },
   PUBLISHED: {
-    label: 'Published',
+    label: 'Publié',
     className: 'bg-emerald-500/20 text-emerald-300',
   },
   OUT_OF_DATE: {
-    label: 'Out of date',
+    label: 'Pas à jour',
     className: 'bg-amber-500/20 text-amber-300',
   },
   FAILED: {
-    label: 'Failed',
+    label: 'Échec',
     className: 'bg-red-500/20 text-red-300',
   },
 };
@@ -48,8 +48,8 @@ export default function PublishToFreeButton({
   const handlePublish = async () => {
     const confirmMsg =
       syncPublishStatus === 'PUBLISHED'
-        ? `Republish "${quizTitle}" to The School? Premium changes will overwrite free-site content unless local edits are locked.`
-        : `Publish "${quizTitle}" to The School (free site)?`;
+        ? `Republier « ${quizTitle} » vers The School ? Les modifications remplaceront le contenu du site gratuit, sauf si les éditions locales sont verrouillées.`
+        : `Publier « ${quizTitle} » vers The School (site gratuit) ?`;
 
     if (!window.confirm(confirmMsg)) return;
 
@@ -65,17 +65,17 @@ export default function PublishToFreeButton({
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Publishing failed');
+        throw new Error(data.error || 'Échec de la publication');
       }
 
       setMessage(
         data.alreadyUpToDate
-          ? 'Already up to date on the free site.'
-          : `Published successfully (Free ID: ${data.freeQuizId}).`
+          ? 'Déjà à jour sur le site gratuit.'
+          : `Publié (identifiant gratuit : ${data.freeQuizId}).`
       );
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error');
+      setError(e instanceof Error ? e.message : 'Erreur');
     } finally {
       setLoading(false);
     }
@@ -84,7 +84,7 @@ export default function PublishToFreeButton({
   return (
     <div className="space-y-3 rounded-xl border border-[#f5c14a]/25 bg-[#f5c14a]/8 p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-semibold text-[#eeeaf4]">Free Site (The School)</h3>
+        <h3 className="font-semibold text-[#eeeaf4]">Site gratuit (The School)</h3>
         <span
           className={`rounded-full px-2.5 py-1 text-xs font-medium ${status.className}`}
         >
@@ -94,12 +94,12 @@ export default function PublishToFreeButton({
 
       {lastSyncedAt && (
         <p className="text-sm text-[rgba(238,234,244,0.55)]">
-          Last sync:{' '}
-          {new Date(lastSyncedAt).toLocaleString('en-US')}
+          Dernière synchro :{' '}
+          {new Date(lastSyncedAt).toLocaleString('fr-FR')}
           {freeQuizId && (
             <>
               {' '}
-              · Free ID:{' '}
+              · Identifiant gratuit :{' '}
               <code className="rounded border border-white/10 bg-[#0e0e1a] px-1 text-xs text-[rgba(238,234,244,0.55)]">
                 {freeQuizId}
               </code>
@@ -115,10 +115,10 @@ export default function PublishToFreeButton({
         className="rounded-lg bg-[#f5c14a] px-4 py-2 text-sm font-semibold text-[#0c0a00] transition-colors hover:bg-[#f9d06a] disabled:opacity-50"
       >
         {loading
-          ? 'Publishing...'
+          ? 'Publication…'
           : syncPublishStatus === 'PUBLISHED'
-            ? 'Republish to The School'
-            : 'Publish to The School'}
+            ? 'Republier vers The School'
+            : 'Publier vers The School'}
       </button>
 
       {message && <p className="text-sm text-emerald-300">{message}</p>}

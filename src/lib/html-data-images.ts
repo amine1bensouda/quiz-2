@@ -122,7 +122,7 @@ export async function replaceDataImagesInQuizPayload<T extends {
     return replaceDataImagesInHtml(html, (done) => {
       // done is per-field unique count; approximate overall message
       onProgress?.(
-        `Uploading embedded images… ${Math.min(uploadsDone + done, uploadsTotal)}/${uploadsTotal}`
+        `Envoi des images… ${Math.min(uploadsDone + done, uploadsTotal)}/${uploadsTotal}`
       );
     }).then((result) => {
       uploadsDone += countIn(html);
@@ -130,7 +130,7 @@ export async function replaceDataImagesInQuizPayload<T extends {
     });
   };
 
-  onProgress?.(`Uploading embedded images… 0/${uploadsTotal}`);
+  onProgress?.(`Envoi des images… 0/${uploadsTotal}`);
 
   const description = await track(payload.description);
   const excerpt = await track(payload.excerpt);

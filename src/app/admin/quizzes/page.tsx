@@ -39,9 +39,9 @@ export default async function AdminQuizzesPage({
     // et on garde l'accès à quiz.module uniquement en any pour éviter l'erreur TS.
     const anyQuiz = quiz as any;
     const courseTitle =
-      anyQuiz.module?.course?.title || 'Unassigned course';
+      anyQuiz.module?.course?.title || 'Cours non assigné';
     const moduleTitle =
-      quiz.acf?.categorie || anyQuiz.module?.title || 'Unassigned module';
+      quiz.acf?.categorie || anyQuiz.module?.title || 'Module non assigné';
 
     if (!grouped[courseTitle]) {
       grouped[courseTitle] = {};
@@ -59,16 +59,16 @@ export default async function AdminQuizzesPage({
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="mb-2 text-4xl font-bold tracking-tight text-[#eeeaf4]">
-            Quiz Management
+            Gestion des quiz
           </h1>
-          <p className="text-[rgba(238,234,244,0.55)]">{allQuizzesCount} quiz total</p>
+          <p className="text-[rgba(238,234,244,0.55)]">{allQuizzesCount} quiz au total</p>
         </div>
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           <form method="get" className="flex items-center gap-2">
             <input
               type="text"
               name="q"
-              placeholder="Search by title or slug..."
+              placeholder="Rechercher par titre ou slug…"
               defaultValue={searchParams?.q || ''}
               className="w-full rounded-xl border border-white/10 bg-[#0e0e1a] px-3 py-2 text-sm text-[#eeeaf4] placeholder:text-[rgba(238,234,244,0.35)] focus:border-[#f5c14a]/60 focus:outline-none focus:ring-2 focus:ring-[#f5c14a]/20 sm:w-64"
             />
@@ -76,14 +76,14 @@ export default async function AdminQuizzesPage({
               type="submit"
               className="rounded-lg bg-[#f5c14a] px-4 py-2 text-sm font-semibold text-[#0c0a00] transition-colors hover:bg-[#f9d06a]"
             >
-              Search
+              Rechercher
             </button>
             {searchQuery && (
               <a
                 href="/admin/quizzes"
                 className="rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-[#eeeaf4] transition-colors hover:border-[#f5c14a]/50 hover:text-[#f5c14a]"
               >
-                Reset
+                Réinitialiser
               </a>
             )}
           </form>
@@ -91,7 +91,7 @@ export default async function AdminQuizzesPage({
             href="/admin/quizzes/new"
             className="rounded-full bg-[#f5c14a] px-6 py-2.5 text-center text-sm font-semibold text-[#0c0a00] shadow-[0_4px_20px_rgba(245,193,74,0.2)] transition-colors hover:bg-[#f9d06a]"
           >
-            + New Quiz
+            + Nouveau quiz
           </a>
         </div>
       </div>
@@ -121,13 +121,12 @@ export default async function AdminQuizzesPage({
                       </h2>
                       {isDraftCourse && (
                         <span className="rounded-full border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-200">
-                          Draft course
+                          Cours en brouillon
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-[rgba(238,234,244,0.45)]">
-                      {courseQuizCount} quiz
-                      {courseQuizCount > 1 ? 'zes' : ''} in this course
+                      {courseQuizCount} quiz dans ce cours
                     </p>
                   </div>
                 </div>
@@ -145,9 +144,7 @@ export default async function AdminQuizzesPage({
                               {moduleTitle}
                             </h3>
                             <p className="text-xs text-[rgba(238,234,244,0.45)]">
-                              {list.length} quiz
-                              {list.length > 1 ? 'zes' : ''} in this
-                              module
+                              {list.length} quiz dans ce module
                             </p>
                           </div>
                         </div>
@@ -157,7 +154,7 @@ export default async function AdminQuizzesPage({
                             <thead className="border-b border-white/10 bg-[#0e0e1a]">
                               <tr>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[rgba(238,234,244,0.55)]">
-                                  Title
+                                  Titre
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[rgba(238,234,244,0.55)]">
                                   Slug
@@ -166,7 +163,7 @@ export default async function AdminQuizzesPage({
                                   Questions
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[rgba(238,234,244,0.55)]">
-                                  Difficulty
+                                  Difficulté
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[rgba(238,234,244,0.55)]">
                                   Actions
@@ -183,7 +180,7 @@ export default async function AdminQuizzesPage({
                                     <div className="font-semibold text-[#eeeaf4]">
                                       {typeof quiz.title === 'string'
                                         ? quiz.title
-                                        : quiz.title?.rendered || 'No title'}
+                                        : quiz.title?.rendered || 'Sans titre'}
                                     </div>
                                     {quiz.content?.rendered && (
                                       <div className="mt-1 max-w-xl truncate text-sm text-[rgba(238,234,244,0.45)]">
@@ -205,9 +202,14 @@ export default async function AdminQuizzesPage({
                                     {(() => {
                                       const d = quiz.acf?.niveau_difficulte;
                                       const isEmpty = !shouldDisplayDifficulty(d);
+                                      const english = difficultyToEnglish(d);
                                       const label = isEmpty
-                                        ? 'Not specified'
-                                        : difficultyToEnglish(d);
+                                        ? 'Non précisée'
+                                        : ({
+                                            Fundamental: 'Fondamental',
+                                            Intermediate: 'Intermédiaire',
+                                            Advanced: 'Avancé',
+                                          } as Record<string, string>)[english] || english;
                                       return (
                                         <span
                                           className={`px-3 py-1 text-xs font-medium rounded-full ${
@@ -229,7 +231,7 @@ export default async function AdminQuizzesPage({
                                         )}/edit`}
                                         className="rounded-lg border border-white/15 px-3 py-1 text-sm font-medium text-[#eeeaf4] transition-colors hover:border-[#f5c14a]/50 hover:text-[#f5c14a]"
                                       >
-                                        Edit
+                                        Modifier
                                       </a>
                                       <DeleteQuizButton
                                         quizId={quiz.prismaId ?? String(quiz.id)}
@@ -237,7 +239,7 @@ export default async function AdminQuizzesPage({
                                           typeof quiz.title === 'string'
                                             ? quiz.title
                                             : quiz.title?.rendered ||
-                                              'No title'
+                                              'Sans titre'
                                         }
                                       />
                                     </div>
@@ -258,15 +260,15 @@ export default async function AdminQuizzesPage({
       ) : (
         <div className="admin-surface rounded-2xl border border-white/10 bg-[#12121f] p-12 text-center shadow-lg">
           <div className="mb-4 text-6xl">📝</div>
-          <h3 className="mb-2 text-2xl font-bold text-[#eeeaf4]">No quizzes</h3>
+          <h3 className="mb-2 text-2xl font-bold text-[#eeeaf4]">Aucun quiz</h3>
           <p className="mb-6 text-[rgba(238,234,244,0.55)]">
-            Start by creating your first quiz
+            Commencez par créer votre premier quiz
           </p>
           <a
             href="/admin/quizzes/new"
             className="inline-block rounded-full bg-[#f5c14a] px-6 py-3 text-sm font-semibold text-[#0c0a00] transition-colors hover:bg-[#f9d06a]"
           >
-            Create a quiz
+            Créer un quiz
           </a>
         </div>
       )}

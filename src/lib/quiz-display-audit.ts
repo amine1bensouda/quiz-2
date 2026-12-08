@@ -74,7 +74,6 @@ function brokenImages(html: string): string | null {
     const src = tag.match(/\ssrc\s*=\s*["']([^"']*)["']/i)?.[1] ?? null;
     if (src == null || !src.trim()) return 'Image sans adresse';
     if (/^(#|about:blank|undefined|null)$/i.test(src.trim())) return 'Image avec une adresse vide';
-    if (/^data:image\//i.test(src)) return 'Image encore en base64 (souvent trop lourde pour s’afficher)';
     if (/localhost|127\.0\.0\.1/i.test(src)) return 'Image qui pointe vers un serveur local';
     if (src.startsWith('/wp-content/uploads/')) return 'Image WordPress locale, absente sur ce site';
   }

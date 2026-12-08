@@ -23,14 +23,14 @@ export default function AdminNav() {
   };
 
   const navItems = [
-    { href: '/admin', label: 'Dashboard', icon: '📊' },
-    { href: '/admin/courses', label: 'Courses', icon: '📚' },
+    { href: '/admin', label: 'Tableau de bord', icon: '📊' },
+    { href: '/admin/courses', label: 'Cours', icon: '📚' },
     { href: '/admin/modules', label: 'Modules', icon: '📦' },
-    { href: '/admin/lessons', label: 'Lessons', icon: '📄' },
-    { href: '/admin/quizzes', label: 'Quizzes', icon: '📝' },
+    { href: '/admin/lessons', label: 'Leçons', icon: '📄' },
+    { href: '/admin/quizzes', label: 'Quiz', icon: '📝' },
     { href: '/admin/question-review', label: 'Contrôle', icon: '🔎' },
     { href: '/admin/sync', label: 'Sync gratuit', icon: '🔄' },
-    { href: '/admin/subscriptions', label: 'Subscriptions', icon: '💳' },
+    { href: '/admin/subscriptions', label: 'Abonnements', icon: '💳' },
     { href: '/admin/blogs', label: 'Blogs', icon: '📰' },
     { href: '/admin/pages', label: 'Pages', icon: '📄' },
   ];
@@ -56,7 +56,7 @@ export default function AdminNav() {
                 href="/"
                 className="rounded-full border border-white/20 px-3 py-2 text-xs font-semibold text-[#eeeaf4] sm:text-sm"
               >
-                View site
+                Voir le site
               </Link>
               <button
                 type="button"
@@ -64,7 +64,7 @@ export default function AdminNav() {
                 disabled={loggingOut}
                 className="rounded-full bg-[#f5c14a] px-3 py-2 text-xs font-semibold text-[#0c0a00] disabled:opacity-50 sm:text-sm"
               >
-                {loggingOut ? '…' : 'Logout'}
+                {loggingOut ? '…' : 'Déconnexion'}
               </button>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function AdminNav() {
               href="/"
               className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-[#eeeaf4] transition-colors hover:border-[#f5c14a]/50 hover:text-[#f5c14a]"
             >
-              View site
+              Voir le site
             </Link>
             <button
               type="button"
@@ -107,7 +107,7 @@ export default function AdminNav() {
               disabled={loggingOut}
               className="rounded-full bg-[#f5c14a] px-4 py-2 text-sm font-semibold text-[#0c0a00] shadow-md transition-colors hover:bg-[#f9d06a] disabled:opacity-50"
             >
-              {loggingOut ? 'Logging out…' : 'Logout'}
+              {loggingOut ? 'Déconnexion…' : 'Déconnexion'}
             </button>
           </div>
         </div>

@@ -147,7 +147,7 @@ export default function QuestionEditor({
           onClick={onDelete}
           className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
         >
-          Delete
+          Supprimer
         </button>
       </div>
 
@@ -195,9 +195,9 @@ export default function QuestionEditor({
                 onChange={(e) => updateQuestion({ type: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                <option value="multiple_choice">Multiple Choice</option>
-                <option value="true_false">True/False</option>
-                <option value="text_input">Text Input (Open-ended)</option>
+                <option value="multiple_choice">Choix multiple</option>
+                <option value="true_false">Vrai / Faux</option>
+                <option value="text_input">Réponse libre</option>
               </select>
             </div>
             <div>
@@ -214,7 +214,7 @@ export default function QuestionEditor({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Time Limit (seconds)
+                Temps limite (secondes)
               </label>
               <input
                 type="number"
@@ -222,7 +222,7 @@ export default function QuestionEditor({
                 value={localQuestion.timeLimit || ''}
                 onChange={(e) => updateQuestion({ timeLimit: e.target.value ? parseInt(e.target.value) : undefined })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Unlimited"
+                placeholder="Illimité"
               />
             </div>
           </div>
@@ -230,12 +230,12 @@ export default function QuestionEditor({
           {/* Question text */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Question Text *
+              Énoncé *
             </label>
             <RichTextEditor
               value={localQuestion.text}
               onChange={(value) => updateQuestion({ text: value })}
-              placeholder="Enter the question..."
+              placeholder="Saisissez la question…"
               showMathPreview
             />
           </div>
@@ -245,14 +245,14 @@ export default function QuestionEditor({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-sm font-medium text-gray-700">
-                  Answers *
+                  Réponses *
                 </label>
                 <button
                   type="button"
                   onClick={handleAddAnswer}
                   className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
                 >
-                  ➕ Add Answer
+                  ➕ Ajouter une réponse
                 </button>
               </div>
               <div className="space-y-3">
@@ -266,20 +266,20 @@ export default function QuestionEditor({
                         className="mt-2 w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
                       />
                       <div className="flex-1 space-y-2">
-                        <label className="block text-sm font-medium text-gray-700">Answer text *</label>
+                        <label className="block text-sm font-medium text-gray-700">Texte de la réponse *</label>
                         <RichTextEditor
                           value={answer.text}
                           onChange={(value) => handleAnswerChange(answerIndex, { text: value })}
-                          placeholder="Answer text..."
+                          placeholder="Texte de la réponse…"
                           compact
                           showMathPreview
                         />
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">Explanation (optional)</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Explication (facultatif)</label>
                           <RichTextEditor
                             value={answer.explanation}
                             onChange={(value) => handleAnswerChange(answerIndex, { explanation: value })}
-                            placeholder="Explanation (optional)..."
+                            placeholder="Explication (facultatif)…"
                             compact
                             showMathPreview
                           />
@@ -302,7 +302,7 @@ export default function QuestionEditor({
           ) : (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Expected Answer (for grading reference) *
+                Réponse attendue (pour la correction) *
               </label>
               <div className="space-y-3">
                 {localQuestion.answers.length === 0 ? (
@@ -320,33 +320,33 @@ export default function QuestionEditor({
                     }}
                     className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
                   >
-                    ➕ Add Expected Answer
+                    ➕ Ajouter la réponse attendue
                   </button>
                 ) : (
                   localQuestion.answers.map((answer, answerIndex) => (
                     <div key={answerIndex} className="rounded-lg border border-white/10 bg-[#0e0e1a] p-4">
                       <div className="flex items-start space-x-3">
                         <div className="flex-1 space-y-2">
-                          <label className="block text-sm font-medium text-gray-700">Expected answer (for reference) *</label>
+                          <label className="block text-sm font-medium text-gray-700">Réponse attendue *</label>
                           <RichTextEditor
                             value={answer.text}
                             onChange={(value) => handleAnswerChange(answerIndex, { text: value })}
-                            placeholder="Expected answer (for reference)..."
+                            placeholder="Réponse attendue…"
                             compact
                             showMathPreview
                           />
-                          <label className="block text-sm font-medium text-gray-700">Additional explanation (optional)</label>
+                          <label className="block text-sm font-medium text-gray-700">Explication complémentaire (facultatif)</label>
                           <RichTextEditor
                             value={answer.explanation}
                             onChange={(value) => handleAnswerChange(answerIndex, { explanation: value })}
-                            placeholder="Additional explanation (optional)..."
+                            placeholder="Explication complémentaire (facultatif)…"
                             compact
                             showMathPreview
                           />
                         </div>
                       </div>
                       <p className="text-xs text-gray-500 mt-2">
-                        Note: For text input questions, answers will be compared case-insensitively (HTML stripped). Multiple acceptable answers can be added.
+                        Pour une réponse libre, la comparaison ignore les majuscules et le HTML. Vous pouvez ajouter plusieurs réponses acceptées.
                       </p>
                     </div>
                   ))
@@ -358,16 +358,16 @@ export default function QuestionEditor({
           {/* General explanation */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              General Explanation (optional)
+              Explication générale (facultatif)
             </label>
             <p className="text-xs text-gray-500 mb-2">
-              LaTeX: use <span className="font-mono">$...$</span> for inline math (same line as text). Use{' '}
-              <span className="font-mono">$$...$$</span> only for display math (starts a new line, centered).
+              LaTeX : <span className="font-mono">$...$</span> pour une formule dans la ligne.{' '}
+              <span className="font-mono">$$...$$</span> uniquement pour une formule centrée sur sa propre ligne.
             </p>
             <RichTextEditor
               value={localQuestion.explanation}
               onChange={(value) => updateQuestion({ explanation: value })}
-              placeholder="Enter general explanation of the question..."
+              placeholder="Explication générale de la question…"
               showMathPreview
             />
           </div>

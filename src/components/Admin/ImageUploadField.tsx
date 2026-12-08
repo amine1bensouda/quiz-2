@@ -39,13 +39,13 @@ export default function ImageUploadField({
       checkAdminResponse(res);
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Upload failed');
+        throw new Error(data.error || 'Échec de l’envoi');
       }
       if (data.url) {
         onChange(data.url);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload error');
+      setError(err instanceof Error ? err.message : 'Erreur d’envoi');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -73,15 +73,15 @@ export default function ImageUploadField({
             className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#0e0e1a] px-4 py-2 text-sm font-medium text-[#eeeaf4] transition-colors hover:border-[#f5c14a]/40 hover:text-[#f5c14a] disabled:cursor-not-allowed disabled:opacity-50 ${uploading ? 'opacity-70' : ''}`}
           >
             {uploading ? (
-              <>⏳ Uploading...</>
+              <>⏳ Envoi…</>
             ) : (
-              <>📁 Upload an image</>
+              <>📁 Envoyer une image</>
             )}
           </label>
-          <span className="text-xs text-gray-500">JPEG, PNG, GIF, WebP. Max 5 MB</span>
+          <span className="text-xs text-gray-500">JPEG, PNG, GIF, WebP. 5 Mo max.</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">or</span>
+          <span className="text-sm text-gray-500">ou</span>
         </div>
         <input
           type="url"
@@ -95,7 +95,7 @@ export default function ImageUploadField({
         )}
         {value && (
           <div className="mt-2">
-            <p className="text-xs text-gray-500 mb-1">Preview:</p>
+            <p className="text-xs text-gray-500 mb-1">Aperçu :</p>
             <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
               <Image
                 src={value}
@@ -103,7 +103,7 @@ export default function ImageUploadField({
                 fill
                 sizes="128px"
                 className="object-cover w-full h-full"
-                onError={() => setError('Image not accessible')}
+                onError={() => setError('Image inaccessible')}
               />
             </div>
           </div>
