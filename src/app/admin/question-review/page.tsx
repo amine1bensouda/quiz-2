@@ -80,8 +80,9 @@ export default async function QuestionReviewPage({
   }> = [];
 
   for (const question of questions) {
-    const index = indexByQuiz.get(question.quizId) ?? 0;
-    indexByQuiz.set(question.quizId, index + 1);
+    const quizKey = question.quiz.id;
+    const index = indexByQuiz.get(quizKey) ?? 0;
+    indexByQuiz.set(quizKey, index + 1);
     const issues = auditQuestionDisplay({
       text: question.text,
       explanation: question.explanation,
