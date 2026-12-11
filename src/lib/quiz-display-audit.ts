@@ -1,3 +1,5 @@
+import { isTypedQuestion } from '@/lib/typed-question';
+
 export type DisplayIssue = {
   code: string;
   severity: 'error' | 'warning';
@@ -141,8 +143,7 @@ export function auditQuestionDisplay(input: {
     issues.push(...scanHtml(input.explanation, 'explanation'));
   }
 
-  const type = (input.type || 'multiple_choice').toLowerCase();
-  const isOpen = type === 'text' || type === 'text_input' || type === 'open_ended' || type === 'texte_libre';
+  const isOpen = isTypedQuestion(input.type);
 
   if (!isOpen && input.answers.length === 0) {
     issues.push({

@@ -6,7 +6,13 @@ import type { QuizResults } from '@/lib/types';
 import QuestionComponent from './Question';
 import Results from './Results';
 import QuizSidebar from './QuizSidebar';
-import { shuffleArray, getQuizProgressStorageKey, clearQuizProgress } from '@/lib/utils';
+import { shuffleArray, getQuizProgressStorageKey, clearQuizProgress, stripHtml } from '@/lib/utils';
+import {
+  expectedTypedAnswers,
+  isTypedQuestion,
+  studentTypedText,
+  typedAnswersMatch,
+} from '@/lib/typed-question';
 import { trackQuizStart, trackAnswerSelect, trackQuizComplete } from '@/lib/analytics';
 import { saveQuizAttempt } from '@/lib/auth-client';
 
@@ -127,64 +133,43 @@ export default function QuizPlayer({ quiz, onSkipQuestion }: QuizPlayerProps) {
     let correctAnswers = 0;
     let incorrectAnswers = 0;
     const answerDetails: QuizResults['answers'] = [];
+    const pendingTyped: Array<{
+      detailIndex: number;
+      id: string;
+      prompt: string;
+      expected: string;
+      student: string;
+      alternatives: string[];
+    }> = [];
 
     questions.forEach((question, index) => {
       const selectedAnswerKey = selectedAnswers[index];
       // Gérer les deux formats : Repeater ACF ou Question WordPress
       const answers = question.reponses || question.acf?.reponses || [];
       const questionType = question.type_question || question.acf?.type_question || 'QCM';
-      const isTextInput = questionType === 'TexteLibre' || questionType === 'text_input' || questionType === 'open_ended';
+      const isTextInput = isTypedQuestion(questionType);
       
       let selectedAnswer: any = null;
       let isCorrect = false;
       let selectedAnswerIndex: number = -1;
+      let correctAnswerText = 'Unknown';
       
       if (isTextInput) {
-        // Pour les questions texte libre, selectedAnswerKey contient "text:..." ou juste le texte
-        const userText = selectedAnswerKey?.startsWith('text:') 
-          ? selectedAnswerKey.replace('text:', '').trim()
-          : (selectedAnswerKey || '').trim();
-        
-        if (userText) {
-          // Comparer avec toutes les réponses attendues (insensible à la casse)
-          const normalizedUserText = userText.toLowerCase().trim();
-          
-          // Trouver toutes les réponses correctes possibles
-          const correctAnswers = answers.filter((a: any) => 
-            a.correcte === true || 
-            a.correcte === 1 || 
-            a.correcte === 'yes' ||
-            a.is_correct === true ||
-            a.is_correct === 1 ||
-            a.is_correct === 'yes' ||
-            a.correct === true
-          );
-          
-          // Si aucune réponse n'est marquée comme correcte, utiliser toutes les réponses comme références
-          const referenceAnswers = correctAnswers.length > 0 ? correctAnswers : answers;
-          
-          // Comparer avec chaque réponse de référence
-          for (const refAnswer of referenceAnswers) {
-            const refText = (refAnswer.texte || '').toLowerCase().trim();
-            if (refText && normalizedUserText === refText) {
-              isCorrect = true;
-              selectedAnswer = { texte: userText, correcte: true };
-              break;
-            }
-            // Comparaison partielle (contient les mots-clés importants)
-            if (refText && normalizedUserText.includes(refText) || refText.includes(normalizedUserText)) {
-              // Pour une correspondance partielle, on peut considérer comme correcte
-              // ou laisser l'admin décider
-              isCorrect = true;
-              selectedAnswer = { texte: userText, correcte: true };
-              break;
-            }
-          }
-          
-          // Si aucune correspondance exacte, créer une réponse pour l'affichage
-          if (!selectedAnswer) {
-            selectedAnswer = { texte: userText, correcte: false };
-          }
+        const userText = studentTypedText(selectedAnswerKey);
+        const alternatives = expectedTypedAnswers(answers);
+        correctAnswerText = alternatives[0] || 'Unknown';
+        selectedAnswer = { texte: userText || 'No answer', correcte: false };
+        if (!userText) {
+          isCorrect = false;
+        } else {
+          pendingTyped.push({
+            detailIndex: answerDetails.length,
+            id: String(index),
+            prompt: stripHtml(question.texte_question || question.title?.rendered || ''),
+            expected: alternatives.join('\n'),
+            student: userText,
+            alternatives,
+          });
         }
       } else {
         // Logique existante pour QCM et Vrai/Faux
@@ -206,6 +191,7 @@ export default function QuizPlayer({ quiz, onSkipQuestion }: QuizPlayerProps) {
           a.is_correct === 'yes' ||
           a.correct === true
         );
+        correctAnswerText = correctAnswer?.texte || 'Unknown';
 
         // Vérifier si la réponse sélectionnée est correcte
         if (selectedAnswer) {
@@ -252,9 +238,48 @@ export default function QuizPlayer({ quiz, onSkipQuestion }: QuizPlayerProps) {
         questionId: question.id || index,
         selectedAnswer: selectedAnswer?.texte || 'No answer',
         isCorrect,
-        correctAnswer: correctAnswer?.texte || 'Unknown',
+        correctAnswer: correctAnswerText,
       });
     });
+
+    if (pendingTyped.length > 0) {
+      let grades = new Map<string, boolean>();
+      try {
+        const response = await fetch('/api/quiz/grade-typed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: pendingTyped.map((item) => ({
+              id: item.id,
+              prompt: item.prompt,
+              expected: item.expected,
+              student: item.student,
+            })),
+          }),
+        });
+        if (response.ok) {
+          const data = await response.json();
+          for (const row of data.grades || []) {
+            if (row && typeof row.correct === 'boolean') {
+              grades.set(String(row.id), row.correct);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Typed answer grading request failed:', error);
+        grades = new Map();
+      }
+
+      for (const item of pendingTyped) {
+        const correct = grades.has(item.id)
+          ? grades.get(item.id) === true
+          : typedAnswersMatch(item.student, item.alternatives);
+        if (!correct) continue;
+        answerDetails[item.detailIndex].isCorrect = true;
+        correctAnswers += 1;
+        incorrectAnswers -= 1;
+      }
+    }
 
     const timeSpent = Math.floor((Date.now() - startTime) / 1000);
     const percentage = Math.round((correctAnswers / totalQuestions) * 100);

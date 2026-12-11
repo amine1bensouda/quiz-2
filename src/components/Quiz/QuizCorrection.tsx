@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Quiz } from '@/lib/types';
 import { questionStemNeedsHtmlRenderer } from '@/lib/utils';
+import { isTypedQuestion } from '@/lib/typed-question';
 import MathRenderer from './MathRenderer';
 import HtmlWithMathRenderer from '@/components/Common/HtmlWithMathRenderer';
 import QuizCorrectionSidebar from './QuizCorrectionSidebar';
@@ -94,8 +95,7 @@ export default function QuizCorrection({ quiz }: QuizCorrectionProps) {
   const questionContent = currentQuestion.content?.rendered || '';
   const explication = currentQuestion.explication || currentQuestion.acf?.explication || '';
   const questionType = currentQuestion.type_question || currentQuestion.acf?.type_question || 'QCM';
-  const isTextInput =
-    questionType === 'TexteLibre' || questionType === 'text_input' || questionType === 'open_ended';
+  const isTextInput = isTypedQuestion(questionType);
 
   const navBtnBase =
     'flex items-center gap-2 rounded-xl px-6 py-3 font-semibold transition-all duration-200';

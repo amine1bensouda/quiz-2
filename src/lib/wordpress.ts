@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { unstable_cache } from 'next/cache';
 import type { Quiz, Question, Category, Stats } from './types';
+import { displayQuestionType } from './typed-question';
 
 // En production/build, ne pas appeler localhost (évite 404 pendant le build Hostinger)
 const _wpUrl = process.env.WORDPRESS_API_URL || '';
@@ -233,7 +234,7 @@ function normalizeTutorQuestion(tutorQuestion: any): Question {
     id: tutorQuestion.question_id || tutorQuestion.id,
     // On garde le HTML et les formules, le composant d'affichage fera le rendu propre
     texte_question: keepHtml(questionText) || 'Untitled question',
-    type_question: questionType === 'true_false' ? 'VraiFaux' : 'QCM',
+    type_question: displayQuestionType(questionType),
     explication: keepHtml(generalExplanation),
     points: tutorQuestion.points || tutorQuestion.question_mark || 1,
     temps_limite: tutorQuestion.time_limit || undefined,
