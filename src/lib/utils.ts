@@ -232,7 +232,7 @@ export function latexInDoubleDollarsShouldUseBlockDisplay(formula: string): bool
 }
 
 /**
- * Formules inline `$...$` trop longues ou des équations : passer en bloc
+ * Formules inline `$...$` trop longues : passer en bloc
  * pour éviter une coupure au milieu de l'expression sur deux lignes.
  */
 export function inlineLatexShouldUseBlockDisplay(formula: string): boolean {
@@ -242,7 +242,6 @@ export function inlineLatexShouldUseBlockDisplay(formula: string): boolean {
   if (/\\begin\s*\{|\\end\s*\{/i.test(f)) return true;
   if (/\\(frac|sqrt|sum|int|lim|displaystyle)/i.test(f)) return true;
   if (f.length > 40) return true;
-  if (/=/.test(f) && f.length > 18) return true;
   const scriptMarkers = (f.match(/[\^_]/g) || []).length;
   if (scriptMarkers >= 2 && f.length > 14) return true;
   return false;

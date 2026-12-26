@@ -28,18 +28,27 @@ export default function AdaptiveMathFormula({
   useLayoutEffect(() => {
     if (preferBlock || displayBlock) return;
 
-    const wrapper = wrapperRef.current;
-    if (!wrapper) return;
+    const measure = () => {
+      const wrapper = wrapperRef.current;
+      if (!wrapper) return;
 
-    const katex = wrapper.querySelector('.katex') as HTMLElement | null;
-    if (!katex) return;
+      const katex = wrapper.querySelector('.katex') as HTMLElement | null;
+      if (!katex) return;
 
-    const lineHeight = parseFloat(getComputedStyle(wrapper).lineHeight) || 20;
-    const brokenAcrossLines = katex.offsetHeight > lineHeight * 1.35;
-    const overflows = katex.scrollWidth > katex.clientWidth + 1;
+      // Comparer à la largeur de la question, pas à la hauteur de ligne.
+      // Firefox et Chrome ne mesurent pas la hauteur KaTeX de la même façon :
+      // un ensemble ou un simple $T$ passait alors en bloc sur Firefox.
+      const parentWidth = wrapper.parentElement?.clientWidth ?? 0;
+      const formulaWidth = Math.max(katex.scrollWidth, katex.getBoundingClientRect().width);
+      if (parentWidth > 0 && formulaWidth > parentWidth - 1) {
+        setDisplayBlock(true);
+      }
+    };
 
-    if (brokenAcrossLines || overflows) {
-      setDisplayBlock(true);
+    measure();
+    const fonts = document.fonts;
+    if (fonts?.ready) {
+      fonts.ready.then(measure).catch(() => undefined);
     }
   }, [formula, preferBlock, displayBlock]);
 
